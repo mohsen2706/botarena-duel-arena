@@ -1,0 +1,64 @@
+:root{--bg:#0d1220;--panel:#161e33;--panel2:#1c2745;--line:#2b3a63;--text:#eef2ff;--muted:#9fb0d8;--a:#ffb020;--b:#2dd4ff;--good:#3ddc84;--bad:#ff6b7a;--accent:#7c5cff}
+*{box-sizing:border-box}html,body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#24356b 0,var(--bg) 60%);color:var(--text);font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.topbar{display:flex;align-items:center;gap:22px;padding:12px 22px 8px;flex-wrap:wrap}
+.logo{font-size:38px;font-weight:900;letter-spacing:1px}.logo span{color:var(--a)}
+.tagline{color:var(--muted);font-size:15px}
+.tabs{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.rules-strip{margin:4px 22px 12px;background:#101830;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:15.5px;color:#cfdaff}
+.rules-strip b{color:var(--a)}
+main{padding:0 22px 10px;max-width:1360px;margin:0 auto}
+.foot{padding:8px 22px 18px;color:var(--muted);font-size:13px;text-align:center}
+.seed-banner{display:flex;gap:26px;align-items:baseline;flex-wrap:wrap;background:linear-gradient(90deg,#1d2a52,#141c36);border:2px solid var(--accent);border-radius:16px;padding:10px 20px;margin-bottom:12px}
+.seed-banner .label{font-size:17px;font-weight:800;color:var(--muted);letter-spacing:2px}
+.seed-banner .big{font-size:48px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.seed-banner .hash{color:var(--b);font-family:ui-monospace,Consolas,monospace}
+.controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.controls label{font-size:13px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+select,input[type=text],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;font-weight:700}
+button.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:15px;font-weight:800;cursor:pointer}
+button.btn.primary{background:var(--a);color:#1a1200;border-color:var(--a)}
+button.btn:disabled{opacity:.45;cursor:default}
+.duel-grid{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;margin-bottom:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.card.botA{border-top:6px solid var(--a)}.card.botB{border-top:6px solid var(--b)}
+.card.winner{box-shadow:0 0 0 3px var(--good) inset}
+.bot-name{font-size:34px;font-weight:900;line-height:1.05}
+.seat-badge{display:inline-block;background:#0d1220;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;color:var(--muted);margin-left:8px;vertical-align:middle}
+.bot-style{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.bid{font-size:64px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.bid small{font-size:16px;color:var(--muted);font-weight:700}
+.bid-note{font-size:14px;color:var(--muted);min-height:20px}
+.meter{height:16px;background:#0d1220;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--good),#9be15d)}
+.stats{display:flex;gap:20px;font-size:17px;font-weight:800;margin-top:8px}
+.stats span{color:var(--muted);font-weight:600;font-size:13px;display:block}
+.order-card{text-align:center}
+.order-title{font-size:17px;font-weight:900;letter-spacing:2px;color:var(--muted)}
+.order-size{font-size:58px;font-weight:900;line-height:1.05}
+.order-meta{font-size:19px;font-weight:700;color:#cfdaff}
+.why{margin-top:10px;background:#0d1220;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16.5px;font-weight:700}
+.why .won{color:var(--good)}
+.progress-line{font-size:16px;font-weight:800;color:#cfdaff;margin:2px 0 10px}
+.timeline{display:grid;grid-template-columns:repeat(30,1fr);gap:4px;margin-bottom:12px}
+.cell{height:26px;border-radius:6px;background:#101830;border:1px solid var(--line);font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;font-weight:700}
+.cell.a{background:#5a3d00;border-color:var(--a);color:#ffd98a}.cell.b{background:#06384a;border-color:var(--b);color:#a8ecff}
+.cell.none{background:#232323;color:#888}.cell.now{outline:3px solid #fff}
+.two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-size:13px;letter-spacing:1px;text-transform:uppercase}
+tr.now td{background:#24356b;font-weight:800}
+.scroll{max-height:300px;overflow:auto}
+h2{margin:4px 0 10px;font-size:26px}h3{margin:14px 0 8px;font-size:19px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+code,pre{font-family:ui-monospace,Consolas,monospace}
+pre{background:#0a0f1e;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14.5px;overflow:auto;line-height:1.5}
+textarea{width:100%;min-height:150px;background:#0a0f1e;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.diff-pos{color:var(--good);font-weight:900}.diff-neg{color:var(--bad);font-weight:900}
+.big-diff{font-size:44px;font-weight:900}
+.dev-strip{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#101830;border:1px dashed var(--accent);border-radius:14px;padding:12px 16px;font-size:15px}
+.dev-strip code{color:var(--b);font-size:15px}
+.result-banner{font-size:24px;font-weight:900;text-align:center;padding:12px;border-radius:14px;background:#12351f;border:1px solid var(--good);margin-bottom:12px}
+@media(max-width:900px){.duel-grid,.two-col{grid-template-columns:1fr}.seed-banner .big{font-size:36px}}
