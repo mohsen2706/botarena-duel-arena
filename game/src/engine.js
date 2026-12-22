@@ -57,12 +57,13 @@ function playSequence(orders, seatBots) {
         orderIndex: order.index, ordersLeft: RULES.orders - order.index,
         order: { size: order.size, ceiling: order.ceiling }, cost,
         myCapacity: capacity[seat], myScore: score[seat], seat,
-        history: history.slice(),
+        history: history.map((h) => ({ ...h, bids: { ...h.bids } })),
       };
       let bid = null;
-      try { bid = seatBots[seat].bid(visibleState); } catch { bid = null; }
+      let botError = null;
+      try { bid = seatBots[seat].bid(visibleState); } catch (err) { bid = null; botError = err?.message ? String(err.message).slice(0, 60) : 'bot threw error'; }
       bids[seat] = bid === undefined ? null : bid;
-      checks[seat] = validateBid(bids[seat], order, capacity[seat]);
+      checks[seat] = botError ? { valid: false, reason: `error: ${botError}` } : validateBid(bids[seat], order, capacity[seat]);
     }
     let winnerSeat = null;
     let reason;
@@ -122,6 +123,9 @@ export function hashLog(logWithoutHash) {
 
 // Full duel: same 30 orders twice, seats swapped in playing 2. Higher total wins.
 export function runDuel(botA, botB, seed) {
+  if (!botA || !botB || botA.id === botB.id) {
+    throw new Error(`botA and botB must have distinct ids (got "${botA?.id}" vs "${botB?.id}")`);
+  }
   const orders = generateOrders(seed);
   const playing1 = playSequence(orders, { A: botA, B: botB });
   const playing2 = playSequence(orders, { A: botB, B: botA });
@@ -146,13 +150,55 @@ export function exportDuelLogJson(log) {
   return JSON.stringify(log, null, 2);
 }
 
-// Import + verify: recomputes the hash, rejects a tampered or foreign log.
+// Import + verify: checks hash, shortHash, schema, seed-derived orders, and replayed event invariants.
 export function importDuelLogJson(text) {
   const log = JSON.parse(text);
-  if (!log || log.format !== 'botarena-duel-log/v1') throw new Error('not a botarena-duel-log/v1 file');
+  if (!log || typeof log !== 'object' || log.format !== 'botarena-duel-log/v1') throw new Error('not a botarena-duel-log/v1 file');
   const { hash, shortHash, ...rest } = log;
-  if (hashLog(rest) !== hash) throw new Error('hash mismatch — log was altered');
+  if (typeof hash !== 'string' || hashLog(rest) !== hash) throw new Error('hash mismatch — log was altered');
+  if (shortHash !== undefined && shortHash !== hash.slice(0, 12)) throw new Error('shortHash mismatch — log was altered');
+  if (typeof log.seed !== 'string' || !log.seed) throw new Error('missing seed');
+  if (!log.bots || typeof log.bots.A !== 'string' || typeof log.bots.B !== 'string' || log.bots.A === log.bots.B) throw new Error('invalid bot ids');
+  if (canonicalJson(log.rules) !== canonicalJson(RULES)) throw new Error('rules do not match arena RULES');
+  const expectedOrders = generateOrders(log.seed);
+  if (canonicalJson(log.orders) !== canonicalJson(expectedOrders)) throw new Error('orders do not match seed');
   if (!Array.isArray(log.playings) || log.playings.length !== 2) throw new Error('log must hold 2 playings');
+  const expectedSeats = [
+    { A: log.bots.A, B: log.bots.B },
+    { A: log.bots.B, B: log.bots.A },
+  ];
+  for (let p = 0; p < 2; p++) {
+    const pl = log.playings[p];
+    if (!pl || !pl.seats || pl.seats.A !== expectedSeats[p].A || pl.seats.B !== expectedSeats[p].B) throw new Error(`playing ${p + 1} seats mismatch`);
+    if (!Array.isArray(pl.events) || pl.events.length !== RULES.orders) throw new Error(`playing ${p + 1} must hold ${RULES.orders} events`);
+    const cap = { A: RULES.startCapacity, B: RULES.startCapacity };
+    const score = { A: 0, B: 0 };
+    for (let i = 0; i < RULES.orders; i++) {
+      const ord = expectedOrders[i];
+      const ev = pl.events[i];
+      if (!ev || ev.orderIndex !== i || ev.size !== ord.size || ev.ceiling !== ord.ceiling) throw new Error(`playing ${p + 1} order ${i + 1} mismatch`);
+      if (!ev.bids || !('A' in ev.bids) || !('B' in ev.bids)) throw new Error(`playing ${p + 1} order ${i + 1} missing bids`);
+      const cost = ord.size * RULES.costPerUnit;
+      const cA = validateBid(ev.bids.A, ord, cap.A);
+      const cB = validateBid(ev.bids.B, ord, cap.B);
+      let wSeat = null;
+      if (cA.valid && !cB.valid) wSeat = 'A';
+      else if (!cA.valid && cB.valid) wSeat = 'B';
+      else if (cA.valid && cB.valid) wSeat = ev.bids.A === ev.bids.B ? RULES.tiePrioritySeat : (ev.bids.A < ev.bids.B ? 'A' : 'B');
+      const earned = wSeat ? ev.bids[wSeat] - cost : 0;
+      if (wSeat) { cap[wSeat] -= ord.size; score[wSeat] += earned; }
+      if (ev.winnerSeat !== wSeat || ev.earned !== earned) throw new Error(`playing ${p + 1} order ${i + 1} outcome tampered`);
+      if (!ev.capacityAfter || ev.capacityAfter.A !== cap.A || ev.capacityAfter.B !== cap.B) throw new Error(`playing ${p + 1} order ${i + 1} capacity mismatch`);
+      if (!ev.scoreAfter || ev.scoreAfter.A !== score.A || ev.scoreAfter.B !== score.B) throw new Error(`playing ${p + 1} order ${i + 1} score mismatch`);
+    }
+    if (!pl.totals || pl.totals.A !== score.A || pl.totals.B !== score.B) throw new Error(`playing ${p + 1} totals mismatch`);
+  }
+  const expA = log.playings[0].totals.A + log.playings[1].totals.B;
+  const expB = log.playings[0].totals.B + log.playings[1].totals.A;
+  if (!log.totals || log.totals[log.bots.A] !== expA || log.totals[log.bots.B] !== expB) throw new Error('duel totals mismatch');
+  const expWinner = expA === expB ? null : (expA > expB ? log.bots.A : log.bots.B);
+  const expResult = expWinner === null ? 'draw' : `winner:${expWinner}`;
+  if (log.winner !== expWinner || log.result !== expResult) throw new Error('duel winner mismatch');
   return log;
 }
 

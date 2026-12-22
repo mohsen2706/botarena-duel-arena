@@ -37,13 +37,18 @@ export function taktikBotV1(state) {
   return clampBid(state, cost + markup);
 }
 
-// Taktik v2: v1 with a patience markup (+2) — rivals spend their capacity
-// first, Taktik earns more per win; big orders v1 skipped are played at ceiling-2.
+// Taktik v2: v1 with a patience markup (+2) so rivals burn capacity first,
+// plus endgame spend-down (last 6 orders, margin >= 3) at ceiling-2.
 export function taktikBotV2(state) {
-  const v1 = taktikBotV1(state);
-  if (v1 === null) {
-    return state.order.ceiling - state.cost >= 6 ? clampBid(state, state.order.ceiling - 2) : null;
+  const { order, cost, myCapacity, ordersLeft } = state;
+  if (myCapacity < order.size) return null;
+  const margin = order.ceiling - cost;
+  if (margin < 2) return null;
+  if (ordersLeft <= 6 && margin >= 3) {
+    return clampBid(state, order.ceiling - 2);
   }
+  const v1 = taktikBotV1(state);
+  if (v1 === null) return null;
   return clampBid(state, v1 + 2);
 }
 
@@ -72,14 +77,14 @@ export function zufallFixBot(state) {
 export const builtInBots = [
   { id: 'sprint', name: 'Sprint', version: 'v1', style: 'Bids cost+1, wins volume', bid: sprintBot },
   { id: 'marge', name: 'Marge', version: 'v1', style: 'Passes thin orders, bids near ceiling', bid: margeBot },
-  { id: 'taktik', name: 'Taktik', version: 'v2', style: 'Adapts markup to capacity vs orders left', bid: taktikBotV2 },
+  { id: 'taktik', name: 'Taktik', version: 'v2', style: 'Patience markup + endgame spend-down', bid: taktikBotV2 },
   { id: 'zufall-fix', name: 'Zufall-fix', version: 'v1', style: 'Seeded pseudo-random (state hash)', bid: zufallFixBot },
 ];
 
 // Versioned variants for the version-comparison screen (X vs Y, same opponents/seeds).
 export const botVersions = [
   { id: 'taktik-v1', name: 'Taktik', version: 'v1', style: 'Capacity-aware markup', bid: taktikBotV1 },
-  { id: 'taktik-v2', name: 'Taktik', version: 'v2', style: '+ patience markup, plays big orders', bid: taktikBotV2 },
+  { id: 'taktik-v2', name: 'Taktik', version: 'v2', style: '+2 patience markup, endgame spend-down', bid: taktikBotV2 },
   { id: 'sprint-v1', name: 'Sprint', version: 'v1', style: 'Always cost+1', bid: sprintBot },
   { id: 'sprint-v2', name: 'Sprint', version: 'v2', style: 'Skips big thin orders', bid: sprintBotV2 },
   { id: 'marge-v1', name: 'Marge', version: 'v1', style: 'Margin >= 5, ceiling-1', bid: margeBot },

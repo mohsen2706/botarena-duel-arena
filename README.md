@@ -47,17 +47,19 @@ ES modules do not load from a `file://` double-click.) Screenshot scenes:
    read why each was won or lost. Seed and short log hash are shown large.
 3. **Leaderboard** — round-robin of all built-in bots, each pair in both seat
    orders, with W/D/L, league points (3 per win, 1 per draw) and average score.
-4. **Version comparison** — bot version X vs Y against the same three opponents on
-   the same seeds: score difference plus every order where the result changed.
+   Click any duel row to open it in Replay.
+4. **Version comparison** — bot version X vs Y against the same shared opponents
+   on the same seeds: score difference plus every order where the result changed.
 5. **Developer page** — the bot interface and JSON export/import of a full duel log
-   (the log hash is verified on import; a tampered log is rejected).
+   (`hash`, `shortHash`, seed-derived orders, rules, and every event are verified
+   on import; tampered or forged logs are rejected).
 
 ## Built-in bots (deterministic)
 
 - **Sprint** — bids cost+1 to win volume.
 - **Marge** — passes thin orders, bids near the ceiling for margin.
 - **Taktik** — adapts its markup to remaining capacity vs orders left
-  (v2 adds endgame spend-down and small-order sniping).
+  (v2 adds a +2 patience markup and endgame spend-down in the last 6 orders).
 - **Zufall-fix** — seeded pseudo-random: a pure hash of the visible state.
 
 ## Determinism
